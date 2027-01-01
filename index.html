@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Lead Desk</title>
+<style>
+:root{--bg:#f4f1f8;--card:#fff;--ink:#1d1428;--mut:#6b6078;--pri:#5b2a86;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--line:#e3dcec}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}.pill{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:18px;font-size:13px}
+main{max-width:1250px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}.note{color:var(--mut);font-size:12.5px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical}label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 13px;background:var(--pri);color:#fff;font-weight:600}
+button.sec{background:#efe8f6;color:var(--pri)}button.sm{padding:4px 9px;font-size:12px}button.go{background:#1fa855}button:disabled{opacity:.5;cursor:default}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#efe8f6;color:var(--pri)}.tabs button.on{background:var(--pri);color:#fff}
+.msg{padding:8px 12px;border-radius:8px;margin-top:8px;font-size:13px}.msg.err{background:#fde4e2;color:var(--bad)}.msg.ok{background:#e0f4e8;color:var(--ok)}.msg.info{background:#eef0fb;color:#33407a}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 5px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:#eee;white-space:nowrap;margin:1px 2px 1px 0}
+.t-g{background:#d8f3e3;color:var(--ok)}.t-w{background:#fff1d6;color:var(--warn)}.t-b{background:#fde4e2;color:var(--bad)}.t-i{background:#e1f2ff;color:#0b5cad}.t-d{background:#333;color:#fff}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}.chk input{width:auto}.tw{overflow-x:auto}
+.sc{font-weight:700;border-radius:8px;padding:2px 8px;display:inline-block}
+.det td{background:#faf7fd}.det ul{margin:4px 0 4px 18px;padding:0}.pre{white-space:pre-wrap;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px;font-size:13px;max-height:260px;overflow:auto}
+details summary{cursor:pointer;font-weight:600}
+</style></head><body>
+<header><h1>🌍 Global Lead Desk</h1><div class="row"><span class="pill" id="stat">0 leads</span><span class="pill" id="today">Aaj: 0 / 10 emails</span></div></header>
+<main>
+
+<div class="card"><details id="setd"><summary>⚙️ Settings (pehle ye bharo)</summary>
+<div class="g" style="margin-top:10px">
+<div><label>Tumhara naam (email mein)</label><input id="sMe" placeholder="Rishabh Sharma"></div>
+<div><label>Portfolio link</label><input id="sPort" placeholder="https://portfolio-gamma-azure-77.vercel.app"></div>
+<div><label>Demo / sample site link (optional)</label><input id="sDemo" placeholder="https://..."></div>
+<div><label>Tumhara postal address (US law: commercial email mein zaroori)</label><input id="sAddr" placeholder="City, State, Country"></div>
+<div><label>Audit API base URL (khali = isi site ka)</label><input id="sApi" placeholder="https://your-app.vercel.app"></div>
+<div><label>Access code (agar Vercel mein AUDIT_KEY set kiya)</label><input id="sKey" type="password"></div>
+<div><label>Google Places API key (optional)</label><input id="gKey" type="password" placeholder="AIza..."></div>
+<div><label>Daily email limit</label><input id="sLim" type="number" min="1" value="10"></div></div>
+<p class="note">Sab kuch sirf tumhare browser mein save hota hai (Google key, naam, address). Audit ke liye sirf website ka URL tumhare Vercel server ko jaata hai.</p></details></div>
+
+<div class="card"><h2>1. Leads dhundho</h2>
+<div class="tabs"><button id="mG" class="on">Google Places</button><button id="mO">OpenStreetMap (free)</button><button id="mU">Websites paste karo</button></div>
+<div id="pSearch"><div class="g">
+<div><label>Country</label><select id="cty"></select></div>
+<div><label>Shehar / area</label><input id="loc" placeholder="Austin, Texas"></div>
+<div><label>Niche</label><input id="q" list="niches" placeholder="dentist, med spa, wellness clinic"><datalist id="niches"><option>dentist</option><option>med spa</option><option>aesthetic clinic</option><option>wellness clinic</option><option>chiropractor</option><option>physiotherapist</option><option>yoga studio</option><option>skin clinic</option><option>cosmetic surgeon</option><option>massage therapist</option></datalist></div></div>
+<div class="row" style="margin-top:8px"><button id="go" class="go">Search</button><button id="more" class="sec" disabled>Aur results</button><span class="note" id="prog"></span></div></div>
+<div id="pUrl" style="display:none"><label>Har line mein ek website. Optional naam: <code>Naam | https://site.com</code></label><textarea id="urls" rows="5" placeholder="Bright Smile Dental | https://brightsmile.com&#10;https://another-clinic.com"></textarea>
+<div class="row" style="margin-top:8px"><div style="min-width:160px"><input id="uCity" placeholder="Shehar (email ke liye)"></div><div style="min-width:160px"><input id="uNiche" placeholder="Niche (jaise dentist)"></div><button id="addU">Add</button></div></div>
+<div id="alert"></div></div>
+
+<div class="card"><h2>2. Audit aur filter</h2>
+<div class="row"><button id="auditAll" class="go">▶ Saari websites audit karo</button><button id="stopA" class="sec" disabled>Stop</button>
+<label class="chk"><input type="checkbox" id="oBook" checked> Booking button check karo (clinic/wellness ke liye)</label><span class="note" id="aprog"></span></div>
+<div class="row" style="margin-top:10px">
+<label class="chk"><input type="checkbox" id="fNo" checked> Website nahi hai</label>
+<label class="chk"><input type="checkbox" id="fSoc" checked> Sirf social/listing page</label>
+<label class="chk"><input type="checkbox" id="fBad" checked> Kharab website (score &lt; 80)</label>
+<label class="chk"><input type="checkbox" id="fGood"> Achhi site bhi dikhao</label>
+<label class="chk"><input type="checkbox" id="fMail"> Sirf jinka email mila</label>
+<label class="chk"><input type="checkbox" id="fUn" checked> Bina audit wale bhi dikhao</label>
+<div style="width:150px"><input id="fTxt" placeholder="Naam dhundho"></div></div></div>
+
+<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">3. Leads</h2><span style="flex:1"></span>
+<button class="sec sm" id="csv">CSV</button><button class="sec sm" id="bak">Backup (JSON)</button><label class="sec sm" style="margin:0;padding:4px 9px;border-radius:8px;background:#efe8f6;color:var(--pri);font-weight:600;font-size:12px;cursor:pointer">Restore<input type="file" id="rst" accept=".json" style="display:none"></label><button class="sec sm" id="clr">Sab hatao</button></div>
+<div id="cmsg"></div>
+<div class="tw"><table><thead><tr><th data-k="name">Naam</th><th data-k="opp">Mauka</th><th data-k="score">Site score</th><th>Problems</th><th>Email</th><th data-k="reviews">Reviews</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="empty">Abhi koi lead nahi. Upar Search karo ya websites paste karo.</p></div>
+
+<div class="card"><details><summary>✉️ Email templates (edit kar sakte ho)</summary>
+<p class="note">Placeholders: <code>{name}</code> <code>{site}</code> <code>{city}</code> <code>{niche}</code> <code>{me}</code> <code>{portfolio}</code> <code>{demo_line}</code> <code>{problems}</code> <code>{footer}</code></p>
+<div class="tabs" id="tt"></div><label>Subject</label><input id="tSub"><label style="margin-top:6px">Body</label><textarea id="tBody" rows="13"></textarea>
+<div class="row" style="margin-top:6px"><button class="sec sm" id="tReset">Is template ko default karo</button></div></details></div>
+
+<div class="card"><h2>Kab bhejna hai</h2><p class="note" style="margin:0" id="tz"></p></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const CT={US:{n:'United States',cc:'us',tz:'US ka subah 9-11 baje (local) = India mein shaam ~7:30-9:30'},CA:{n:'Canada',cc:'ca',tz:'Canada ka subah 9-11 baje (local) = India mein shaam ~7:30-9:30'},GB:{n:'United Kingdom',cc:'gb',tz:'UK ka subah 9-11 baje = India mein dopahar ~2:30-4:30. Dhyan: UK mein sirf company emails use karo, individuals ko nahi.'},AU:{n:'Australia',cc:'au',tz:'Australia mein bina permission cold email ka kanoon sakht hai (Spam Act). Bachna behtar hai.'},NZ:{n:'New Zealand',cc:'nz',tz:'NZ mein bhi permission rules hain (Unsolicited Electronic Messages Act). Bachna behtar hai.'},IE:{n:'Ireland',cc:'ie',tz:'EU rules sakht. Sirf company emails, dhyan se.'},AE:{n:'UAE',cc:'ae',tz:'UAE ka subah 10-12 baje = India mein 11:30-1:30 dopahar.'},SG:{n:'Singapore',cc:'sg',tz:'Singapore ka subah 10-12 baje = India mein 7:30-9:30 subah.'}};
+Object.keys(CT).forEach(k=>$('#cty').add(new Option(CT[k].n,k)));
+let S;try{S=JSON.parse(localStorage.getItem('gld1')||'null')}catch(e){S=null}
+S=S||{leads:[],me:'',port:'',demo:'',addr:'',api:'',key:'',gkey:'',lim:10,sent:{},tpl:0,tpls:null};
+function save(){try{localStorage.setItem('gld1',JSON.stringify(S))}catch(e){}}
+const FOOT=`If you'd rather not hear from me, just reply "no thanks" and I won't email again.\n{addr}`;
+const DEF=[
+{n:'Audit (has website)',s:'Quick note about {name}\'s website',b:`Hi there,\n\nI'm {me}, a freelance web developer. I was looking at {niche} websites in {city} and took a quick look at {site}. A few things I noticed that may be costing you visitors and enquiries:\n\n{problems}\n\nThese are usually quick fixes. {demo_line}\nWould it be useful if I sent over a short list of what I'd change? No charge for that.\n\nBest,\n{me}\n{portfolio}\n\n{footer}`},
+{n:'No website',s:'A website for {name}?',b:`Hi there,\n\nI'm {me}, a freelance web developer. I came across {name} while looking at {niche} businesses in {city} and couldn't find a website of your own, only a listing page.\n\nA simple, fast website with online booking or an enquiry form can help new customers find and trust you. {demo_line}\nWould you like me to put together a short, free mock-up of what yours could look like?\n\nBest,\n{me}\n{portfolio}\n\n{footer}`},
+{n:'Follow-up',s:'Re: {name}',b:`Hi there,\n\nJust following up on my note from last week about {name}'s website. Happy to send over the short list of improvements, or a quick mock-up, whichever is more useful. If it's not a priority right now, no worries at all.\n\nBest,\n{me}\n{portfolio}\n\n{footer}`}];
+if(!S.tpls)S.tpls=DEF.map(x=>({s:x.s,b:x.b}));
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+// settings binding
+const MAP={sMe:'me',sPort:'port',sDemo:'demo',sAddr:'addr',sApi:'api',sKey:'key',gKey:'gkey'};
+Object.keys(MAP).forEach(i=>{$('#'+i).value=S[MAP[i]]||'';$('#'+i).oninput=e=>{S[MAP[i]]=e.target.value.trim();save()}});
+$('#sLim').value=S.lim;$('#sLim').onchange=e=>{S.lim=Math.max(1,+e.target.value||10);save();hdr()};
+if(!S.me||!S.addr)$('#setd').open=true;
+function hdr(){$('#today').textContent='Aaj: '+(S.sent[today()]||0)+' / '+S.lim+' emails';$('#stat').textContent=view().length+' dikh rahe / '+S.leads.length+' leads'}
+// website classification
+const SOC=/(facebook\.com|fb\.com|instagram\.com|justdial\.com|linktr\.ee|wa\.me|yelp\.com|healthgrades\.com|zocdoc\.com|vitals\.com|google\.com|business\.site|g\.page|linkedin\.com|tiktok\.com|youtube\.com|yellowpages|mapquest|booksy\.com|vagaro\.com|fresha\.com|tripadvisor\.)/i;
+function wsType(u){if(!u)return'no';return SOC.test(u)?'soc':'yes'}
+function mk(o){const w=wsType(o.website);return Object.assign({status:'new',audit:null,emailed:0,sel:false,note:''},o,{ws:w,id:(o.name||'').toLowerCase()+'|'+(o.website||o.addr||'').toLowerCase()})}
+function add(a){const seen=new Set(S.leads.map(x=>x.id));let n=0;a.forEach(x=>{if(!seen.has(x.id)){S.leads.push(x);seen.add(x.id);n++}});save();render();return n}
+function alertMsg(t,c){$('#alert').innerHTML=t?`<div class="msg ${c}">${t}</div>`:''}
+// modes
+let mode='G',token=null;
+function setMode(m){mode=m;['G','O','U'].forEach(k=>$('#m'+k).className=k===m?'on':'');$('#pSearch').style.display=m==='U'?'none':'';$('#pUrl').style.display=m==='U'?'':'none';$('#more').style.display=m==='G'?'':'none'}
+$('#mG').onclick=()=>setMode('G');$('#mO').onclick=()=>setMode('O');$('#mU').onclick=()=>setMode('U');
+$('#cty').onchange=()=>$('#tz').textContent=CT[$('#cty').value].tz;$('#tz').textContent=CT.US.tz;
+// Google
+async function gSearch(next){const key=S.gkey;if(!key){alertMsg('Settings mein Google API key daalo, ya OpenStreetMap tab try karo.','err');return}
+ const q=$('#q').value.trim(),loc=$('#loc').value.trim();if(!q||!loc){alertMsg('Niche aur shehar likho.','err');return}
+ const c=$('#cty').value;const body={textQuery:q+' in '+loc,pageSize:20,regionCode:c,languageCode:'en'};if(next&&token)body.pageToken=token;
+ $('#prog').textContent='Dhundh raha hoon...';$('#go').disabled=true;
+ try{const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus,nextPageToken'},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const ps=(j.places||[]).filter(p=>p.businessStatus!=='CLOSED_PERMANENTLY');
+  const n=add(ps.map(p=>mk({name:p.displayName&&p.displayName.text||'?',phone:p.internationalPhoneNumber||p.nationalPhoneNumber||'',website:p.websiteUri||'',rating:p.rating||0,reviews:p.userRatingCount||0,addr:p.formattedAddress||'',maps:p.googleMapsUri||'',city:loc,niche:q,cc:c,src:'google'})));
+  token=j.nextPageToken||null;$('#more').disabled=!token;alertMsg(`${ps.length} mile, ${n} naye add hue.`,'ok')
+ }catch(e){alertMsg('Google error: '+esc(e.message),'err')}$('#prog').textContent='';$('#go').disabled=false}
+// OSM
+const OSM={dentist:['amenity=dentist'],'med spa':['shop=beauty','amenity=clinic','healthcare=alternative'],'aesthetic clinic':['shop=beauty','amenity=clinic'],'wellness clinic':['amenity=clinic','healthcare=alternative','leisure=spa'],chiropractor:['healthcare=chiropractor','healthcare=alternative'],physiotherapist:['healthcare=physiotherapist'],'yoga studio':['leisure=fitness_centre','sport=yoga'],'skin clinic':['amenity=clinic','healthcare=dermatology'],massage:['shop=massage','leisure=spa'],'massage therapist':['shop=massage'],spa:['leisure=spa'],salon:['shop=hairdresser','shop=beauty'],gym:['leisure=fitness_centre'],doctor:['amenity=doctors','amenity=clinic'],clinic:['amenity=clinic','amenity=doctors'],lawyer:['office=lawyer'],'real estate agent':['office=estate_agent'],restaurant:['amenity=restaurant']};
+async function oSearch(){const q=$('#q').value.trim().toLowerCase(),loc=$('#loc').value.trim();if(!q||!loc){alertMsg('Niche aur shehar likho.','err');return}
+ let tags=OSM[q]||(Object.keys(OSM).filter(k=>q.includes(k)||k.includes(q)).map(k=>OSM[k])[0]);if(!tags&&/^[a-z_:]+=[a-z_]+$/.test(q))tags=[q];
+ if(!tags){alertMsg('Is niche ka OSM mapping nahi hai. Try: '+Object.keys(OSM).join(', ')+' (ya Google tab).','err');return}
+ const c=$('#cty').value;$('#prog').textContent='Area dhundh raha hoon...';$('#go').disabled=true;
+ try{let gj;try{const g=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes='+CT[c].cc+'&q='+encodeURIComponent(loc));gj=await g.json()}catch(e){throw new Error('Area lookup (Nominatim) tak nahi pahunch paya. Internet/VPN/ad-blocker check karo, ya thodi der baad try karo.')}if(!gj.length)throw new Error('Area nahi mila. Spelling check karo (jaise "Austin, Texas").');
+  const bb=gj[0].boundingbox,bbox=`${bb[0]},${bb[2]},${bb[1]},${bb[3]}`;
+  const ql='[out:json][timeout:50];('+tags.map(t=>{const[k,v]=t.split('=');return `nwr["${k}"="${v}"]["name"](${bbox});`}).join('')+');out center tags 400;';
+  $('#prog').textContent='Businesses la raha hoon...';
+  const EP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let els=null,last='';
+  for(const ep of EP){try{$('#prog').textContent='Businesses la raha hoon ('+new URL(ep).hostname+')...';const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok){last='HTTP '+r.status;continue}const j=await r.json();els=j.elements||[];break}catch(e){last=String(e.message||e)}}
+  if(els===null)throw new Error('OSM ke teeno servers abhi vyast hain ('+last+'). 2-3 minute baad dobara try karo, ya "Websites paste karo" tab use karo.');
+  const n=add(els.map(e=>{const t=e.tags||{};return mk({name:t.name,phone:t.phone||t['contact:phone']||'',website:t.website||t['contact:website']||t.url||t['contact:facebook']||t['contact:instagram']||'',email:(t.email||t['contact:email']||'').toLowerCase(),rating:0,reviews:0,addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(', ')||loc,maps:`https://www.openstreetmap.org/${e.type}/${e.id}`,city:loc,niche:$('#q').value.trim(),cc:c,src:'osm'})}));
+  alertMsg(`${els.length} mile, ${n} naye add hue. OSM par reviews nahi hote, aur "website nahi" ka matlab aksar "kisi ne daala nahi" hota hai.`,'info')
+ }catch(e){alertMsg('OSM error: '+esc(e.message),'err')}$('#prog').textContent='';$('#go').disabled=false}
+$('#go').onclick=()=>{token=null;$('#more').disabled=true;mode==='G'?gSearch(false):oSearch()};$('#more').onclick=()=>gSearch(true);
+$('#addU').onclick=()=>{const a=[];$('#urls').value.split(/\n+/).forEach(l=>{l=l.trim();if(!l)return;let nm='',u=l;if(l.includes('|')){[nm,u]=l.split('|').map(x=>x.trim())}if(!/^https?:\/\//i.test(u))u='https://'+u;try{const h=new URL(u).hostname.replace(/^www\./,'');a.push(mk({name:nm||h,phone:'',website:u,rating:0,reviews:0,addr:'',maps:'',city:$('#uCity').value.trim()||'your area',niche:$('#uNiche').value.trim()||'local business',cc:$('#cty').value,src:'paste'}))}catch(e){}});
+ const n=add(a);alertMsg(n+' websites add hui. Ab "Saari websites audit karo" dabao.','ok');$('#urls').value=''};
+// audit
+let stop=false;
+async function auditOne(l){const base=(S.api||'').replace(/\/$/,'');
+ try{const r=await fetch(base+'/api/audit',{method:'POST',headers:{'Content-Type':'application/json','x-key':S.key||''},body:JSON.stringify({url:l.website,booking:$('#oBook').checked})});
+  const j=await r.json();l.audit=j;if(j.ok&&j.emails&&j.emails.length&&!l.email)l.email=j.emails[0]}catch(e){l.audit={ok:false,error:'API tak nahi pahunch paya. Settings mein "Audit API base URL" check karo.'}}save()}
+$('#auditAll').onclick=async()=>{const todo=S.leads.filter(l=>l.ws==='yes'&&(!l.audit||!l.audit.ok&&!l.audit.retry)&&l.src!=='demo');if(!todo.length){alertMsg('Audit karne layak nayi website nahi mili.','info');return}
+ stop=false;$('#auditAll').disabled=true;$('#stopA').disabled=false;let done=0;const q=[...todo];
+ async function worker(){while(q.length&&!stop){const l=q.shift();await auditOne(l);done++;$('#aprog').textContent=`Audit: ${done}/${todo.length}`;render()}}
+ await Promise.all([worker(),worker(),worker()]);
+ $('#auditAll').disabled=false;$('#stopA').disabled=true;const bad=S.leads.filter(l=>l.audit&&l.audit.ok&&l.audit.score<80).length;
+ alertMsg(`Audit khatam. ${bad} websites mein sudhaar ki gunjaish mili. "Mauka" column se sort karke upar wale leads dekho.`,'ok')};
+$('#stopA').onclick=()=>{stop=true};
+// opportunity
+function opp(l){let b=0;if(l.ws==='no')b=85;else if(l.ws==='soc')b=80;else if(l.audit&&l.audit.ok)b=100-l.audit.score;else return null;return Math.min(100,Math.round(b+Math.min((l.reviews||0)/20,8)+(l.email?4:0)))}
+// view
+let sortK='opp',sortD=-1;
+function view(){const tx=$('#fTxt').value.toLowerCase();
+ let v=S.leads.filter(l=>{
+  let ok=false;if(l.ws==='no')ok=$('#fNo').checked;else if(l.ws==='soc')ok=$('#fSoc').checked;else if(!l.audit||!l.audit.ok)ok=$('#fUn').checked;else ok=l.audit.score<80?$('#fBad').checked:$('#fGood').checked;
+  if($('#fMail').checked&&!l.email)ok=false;if(tx&&!l.name.toLowerCase().includes(tx))ok=false;return ok});
+ v.sort((a,b)=>{let A,B;if(sortK==='opp'){A=opp(a);B=opp(b);A=A==null?-1:A;B=B==null?-1:B}else if(sortK==='score'){A=a.audit&&a.audit.ok?a.audit.score:999;B=b.audit&&b.audit.ok?b.audit.score:999}else if(sortK==='name'){return a.name.localeCompare(b.name)*sortD}else{A=a[sortK]||0;B=b[sortK]||0}return(A-B)*sortD});return v}
+const ST={new:'Naya',emailed:'Email bheja',reply:'Reply aaya',int:'Interested',no:'Na'};
+function scTag(s){const c=s>=80?'t-g':s>=55?'t-w':'t-b';return `<span class="sc ${c}">${s}</span>`}
+function render(){const v=view();hdr();$('#empty').style.display=S.leads.length?'none':'';
+ $('#rows').innerHTML=v.map(l=>{const a=l.audit,o=opp(l);const due=l.status==='emailed'&&l.emailed&&(Date.now()-l.emailed)>3*864e5;
+  const web=l.ws==='no'?'<span class="tag t-g">Website nahi</span>':l.ws==='soc'?'<span class="tag t-w">Sirf social/listing</span>':'';
+  const prob=l.ws!=='yes'?web:(!a?'<span class="note">audit baaki</span>':!a.ok?`<span class="tag t-b">${esc(a.error)}</span>`:a.problems.slice(0,3).map(p=>`<span class="tag t-b" title="${esc(p.ui)}">${esc(p.ui.length>38?p.ui.slice(0,36)+'…':p.ui)}</span>`).join('')+(a.problems.length>3?` <span class="note">+${a.problems.length-3}</span>`:'')+(a.tech&&a.tech.length?`<div class="note">${esc(a.tech.join(', '))}</div>`:''));
+  return `<tr><td><b>${esc(l.name)}</b>${l.src==='demo'?' <span class="tag t-d">DEMO</span>':''}<div class="note">${l.website?`<a href="${esc(l.website)}" target="_blank" rel="noopener">${esc(l.website.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))}</a>`:'website nahi'}${l.phone?' · '+esc(l.phone):''}</div>${l.maps?`<a class="note" href="${esc(l.maps)}" target="_blank" rel="noopener">Maps</a>`:''}</td>
+  <td>${o==null?'-':`<b>${o}</b>`}</td><td>${a&&a.ok?scTag(a.score):'-'}</td><td>${prob}</td>
+  <td><input data-e="${esc(l.id)}" value="${esc(l.email||'')}" placeholder="email" style="min-width:150px">${a&&a.ok&&a.emails&&a.emails.length>1?`<div class="note">aur: ${esc(a.emails.slice(1).join(', '))}</div>`:''}</td>
+  <td>${l.reviews||'-'}${l.rating?` <span class="note">★${l.rating}</span>`:''}</td>
+  <td><select data-s="${esc(l.id)}" style="width:auto">${Object.keys(ST).map(k=>`<option value="${k}" ${l.status==k?'selected':''}>${ST[k]}</option>`).join('')}</select>${due?'<div class="tag t-w">follow-up due</div>':''}</td>
+  <td style="white-space:nowrap">${l.ws==='yes'&&l.src!=='demo'?`<button class="sec sm" data-a="${esc(l.id)}">Audit</button> `:''}<button class="sm" data-m="${esc(l.id)}">✉ Email</button> <button class="sec sm" data-x="${esc(l.id)}">✕</button></td></tr>`}).join('')}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='name'||k==='score'?1:-1);sortK=k;render()});
+['fNo','fSoc','fBad','fGood','fMail','fUn','fTxt'].forEach(i=>$('#'+i).oninput=render);
+const byId=id=>S.leads.find(x=>x.id===id);
+// email compose
+function pickTpl(l){if(l.status==='emailed')return 2;return(l.ws==='yes'&&l.audit&&l.audit.ok)?0:1}
+function fill(t,l){const a=l.audit&&l.audit.ok?l.audit:null;let site=l.website?l.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''):'';
+ const probs=a?a.problems.slice(0,3).map(p=>'• '+p.email.charAt(0).toUpperCase()+p.email.slice(1)+'.').join('\n'):'';
+ const foot=FOOT.replace('{addr}',S.addr||'');const demo=S.demo?`Here's an example of the kind of site I build: ${S.demo}`:'';
+ const m={'{name}':l.name,'{site}':site,'{city}':l.city||'your area','{niche}':l.niche||'local business','{me}':S.me||'[your name]','{portfolio}':S.port||'','{demo_line}':demo,'{problems}':probs,'{footer}':foot};
+ return t.replace(/\{[a-z_]+\}/g,k=>k in m?m[k]:k).replace(/\n{3,}/g,'\n\n')}
+function compose(l){if(!S.me||!S.addr){alert('Pehle Settings mein apna naam aur postal address bharo (email ke footer ke liye zaroori).');$('#setd').open=true;scrollTo(0,0);return}
+ const i=pickTpl(l);const sub=fill(S.tpls[i].s,l),body=fill(S.tpls[i].b,l);
+ if(l.ws==='yes'&&!(l.audit&&l.audit.ok)&&i===0){alert('Pehle is lead ka Audit chalao.');return}
+ const lim=S.sent[today()]||0;if(lim>=S.lim&&!confirm('Aaj ki limit ('+S.lim+') ho gayi. Phir bhi?'))return;
+ if(!l.email){alert('Email abhi nahi mila. Website ka Contact page khol ke email dhundo, ya Maps listing dekho.\n\nEmail row ke box mein daal do, phir dobara dabao.');if(l.website)window.open(l.website,'_blank');return}
+ const to=encodeURIComponent(l.email);const url=`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+ window.open(url,'_blank');if(l.status==='new'||l.status==='emailed'){if(l.status==='new'||confirm('Follow-up bheja? Count badhana hai?')){l.status='emailed';l.emailed=Date.now();S.sent[today()]=lim+1}}save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a){const l=byId(b.dataset.a);b.disabled=true;b.textContent='...';auditOne(l).then(render)}
+ if(b.dataset.m)compose(byId(b.dataset.m));
+ if(b.dataset.x){S.leads=S.leads.filter(x=>x.id!==b.dataset.x);save();render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.s){byId(e.target.dataset.s).status=e.target.value;save();render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.e){byId(e.target.dataset.e).email=e.target.value.trim();save()}});
+// templates
+function rt(){$('#tt').innerHTML=DEF.map((x,i)=>`<button class="${i==S.tpl?'on':''}" data-t="${i}">${x.n}</button>`).join('');$('#tSub').value=S.tpls[S.tpl].s;$('#tBody').value=S.tpls[S.tpl].b}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){S.tpl=+b.dataset.t;save();rt()}});
+$('#tSub').oninput=e=>{S.tpls[S.tpl].s=e.target.value;save()};$('#tBody').oninput=e=>{S.tpls[S.tpl].b=e.target.value;save()};
+$('#tReset').onclick=()=>{S.tpls[S.tpl]={s:DEF[S.tpl].s,b:DEF[S.tpl].b};save();rt()};
+// export
+function cm(t,c){$('#cmsg').innerHTML=`<div class="msg ${c}">${t}</div>`}
+$('#csv').onclick=()=>{const v=view().filter(l=>l.src!=='demo');if(!v.length){cm('Export ke liye kuch nahi.','err');return}
+ const rows=[['Name','Website','Email','Phone','Score','Top problems','Reviews','City','Niche','Status']].concat(v.map(l=>[l.name,l.website,l.email||'',l.phone,l.audit&&l.audit.ok?l.audit.score:'',l.audit&&l.audit.ok?l.audit.problems.slice(0,3).map(p=>p.ui).join('; '):'',l.reviews||'',l.city||'',l.niche||'',ST[l.status]]));
+ const c=rows.map(r=>r.map(s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='global-leads.csv';a.click()};
+$('#bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='gld-backup.json';a.click()};
+$('#rst').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=Object.assign(S,JSON.parse(t));save();location.reload()}catch(x){cm('Backup file galat hai.','err')}})};
+$('#clr').onclick=()=>{if(confirm('Saari leads hata dein?')){S.leads=[];save();render()}};
+rt();render();
+</script></body></html>
