@@ -1,0 +1,263 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Lead Desk</title>
+<style>
+:root{--bg:#f4f1f8;--card:#fff;--ink:#1d1428;--mut:#6b6078;--pri:#5b2a86;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--line:#e3dcec}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}.pill{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:18px;font-size:13px}
+main{max-width:1250px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}.note{color:var(--mut);font-size:12.5px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical}label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 13px;background:var(--pri);color:#fff;font-weight:600}
+button.sec{background:#efe8f6;color:var(--pri)}button.sm{padding:4px 9px;font-size:12px}button.go{background:#1fa855}button:disabled{opacity:.5;cursor:default}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#efe8f6;color:var(--pri)}.tabs button.on{background:var(--pri);color:#fff}
+.msg{padding:8px 12px;border-radius:8px;margin-top:8px;font-size:13px}.msg.err{background:#fde4e2;color:var(--bad)}.msg.ok{background:#e0f4e8;color:var(--ok)}.msg.info{background:#eef0fb;color:#33407a}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 5px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:#eee;white-space:nowrap;margin:1px 2px 1px 0}
+.t-g{background:#d8f3e3;color:var(--ok)}.t-w{background:#fff1d6;color:var(--warn)}.t-b{background:#fde4e2;color:var(--bad)}.t-i{background:#e1f2ff;color:#0b5cad}.t-d{background:#333;color:#fff}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}.chk input{width:auto}.tw{overflow-x:auto}
+.sc{font-weight:700;border-radius:8px;padding:2px 8px;display:inline-block}
+.det td{background:#faf7fd}.det ul{margin:4px 0 4px 18px;padding:0}.pre{white-space:pre-wrap;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px;font-size:13px;max-height:260px;overflow:auto}
+details summary{cursor:pointer;font-weight:600}
+</style></head><body>
+<header><h1>🌍 Global Lead Desk</h1><div class="row"><span class="pill" id="stat">0 leads</span><span class="pill" id="today">Aaj: 0 / 10 emails</span></div></header>
+<main>
+
+<div class="card"><details id="setd"><summary>⚙️ Settings (pehle ye bharo)</summary>
+<div class="g" style="margin-top:10px">
+<div><label>Tumhara naam (email mein)</label><input id="sMe" placeholder="Rishabh Sharma"></div>
+<div><label>Portfolio link</label><input id="sPort" placeholder="https://portfolio-gamma-azure-77.vercel.app"></div>
+<div><label>Demo / sample site link (optional)</label><input id="sDemo" placeholder="https://..."></div>
+<div><label>Tumhara email (demo page par dikhega)</label><input id="sEm" placeholder="you@gmail.com"></div>
+<div><label>Tumhara postal address (US law: commercial email mein zaroori)</label><input id="sAddr" placeholder="City, State, Country"></div>
+<div><label>Audit API base URL (khali = isi site ka)</label><input id="sApi" placeholder="https://your-app.vercel.app"></div>
+<div><label>Access code (agar Vercel mein AUDIT_KEY set kiya)</label><input id="sKey" type="password"></div>
+<div><label>Google Places API key (optional)</label><input id="gKey" type="password" placeholder="AIza..."></div>
+<div><label>Daily email limit</label><input id="sLim" type="number" min="1" value="10"></div>
+<div><label>Email format</label><select id="sFmt"><option value="html">Designed (Gmail mein Ctrl+V karna hoga)</option><option value="text">Plain text (seedha Gmail mein)</option></select></div>
+<div><label class="chk" style="margin-top:22px"><input type="checkbox" id="sShot"> Email mein unki site ka screenshot lagao</label></div></div>
+<p class="note">Sab kuch sirf tumhare browser mein save hota hai (Google key, naam, address). Audit ke liye sirf website ka URL tumhare Vercel server ko jaata hai.</p></details></div>
+
+<div class="card"><h2>1. Leads dhundho</h2>
+<div class="tabs"><button id="mG" class="on">Google Places</button><button id="mO">OpenStreetMap (free)</button><button id="mU">Websites paste karo</button></div>
+<div id="pSearch"><div class="g">
+<div><label>Country</label><select id="cty"></select></div>
+<div><label>Shehar / area</label><input id="loc" placeholder="Austin, Texas"></div>
+<div><label>Niche</label><input id="q" list="niches" placeholder="dentist, med spa, wellness clinic"><datalist id="niches"><option>dentist</option><option>med spa</option><option>aesthetic clinic</option><option>wellness clinic</option><option>chiropractor</option><option>physiotherapist</option><option>yoga studio</option><option>skin clinic</option><option>cosmetic surgeon</option><option>massage therapist</option></datalist></div></div>
+<div class="row" style="margin-top:8px"><button id="go" class="go">Search</button><button id="more" class="sec" disabled>Aur results</button><span class="note" id="prog"></span></div></div>
+<div id="pUrl" style="display:none"><label>Har line mein ek website. Optional naam: <code>Naam | https://site.com</code></label><textarea id="urls" rows="5" placeholder="Bright Smile Dental | https://brightsmile.com&#10;https://another-clinic.com"></textarea>
+<div class="row" style="margin-top:8px"><div style="min-width:160px"><input id="uCity" placeholder="Shehar (email ke liye)"></div><div style="min-width:160px"><input id="uNiche" placeholder="Niche (jaise dentist)"></div><button id="addU">Add</button></div></div>
+<div id="alert"></div></div>
+
+<div class="card"><h2>2. Audit aur filter</h2>
+<div class="row"><button id="auditAll" class="go">▶ Saari websites audit karo</button><button id="stopA" class="sec" disabled>Stop</button><button id="speedAll" class="sec">⚡ Google speed score (audit ke baad)</button>
+<label class="chk"><input type="checkbox" id="oBook" checked> Booking button check karo (clinic/wellness ke liye)</label><span class="note" id="aprog"></span></div>
+<div class="note" id="sumline" style="margin-top:8px"></div>
+<div class="row" style="margin-top:10px">
+<label class="chk"><input type="checkbox" id="fNo" checked> Website nahi hai</label>
+<label class="chk"><input type="checkbox" id="fSoc" checked> Sirf social/listing page</label>
+<label class="chk"><input type="checkbox" id="fBad" checked> Kharab website (score &lt; 80)</label>
+<label class="chk"><input type="checkbox" id="fGood"> Achhi site bhi dikhao</label>
+<label class="chk"><input type="checkbox" id="fMail"> Sirf jinka email mila</label>
+<label class="chk"><input type="checkbox" id="fUn" checked> Bina audit wale bhi dikhao</label>
+<div style="width:150px"><input id="fTxt" placeholder="Naam dhundho"></div></div></div>
+
+<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">3. Leads</h2><span style="flex:1"></span>
+<button class="sec sm" id="csv">CSV</button><button class="sec sm" id="bak">Backup (JSON)</button><label class="sec sm" style="margin:0;padding:4px 9px;border-radius:8px;background:#efe8f6;color:var(--pri);font-weight:600;font-size:12px;cursor:pointer">Restore<input type="file" id="rst" accept=".json" style="display:none"></label><button class="sec sm" id="clr">Sab hatao</button></div>
+<div id="cmsg"></div>
+<div class="tw"><table><thead><tr><th data-k="name">Naam</th><th data-k="opp">Mauka</th><th data-k="score">Site score</th><th>Problems</th><th>Email</th><th data-k="reviews">Reviews</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="empty">Abhi koi lead nahi. Upar Search karo ya websites paste karo.</p></div>
+
+<div class="card"><details><summary>✉️ Email templates (edit kar sakte ho)</summary>
+<p class="note">Placeholders: <code>{name}</code> <code>{site}</code> <code>{city}</code> <code>{niche}</code> <code>{me}</code> <code>{portfolio}</code> <code>{demo_line}</code> <code>{problems}</code> <code>{footer}</code></p>
+<div class="tabs" id="tt"></div><label>Subject</label><input id="tSub"><label style="margin-top:6px">Body</label><textarea id="tBody" rows="13"></textarea>
+<div class="row" style="margin-top:6px"><button class="sec sm" id="tReset">Is template ko default karo</button></div></details></div>
+
+<div class="card"><h2>Kab bhejna hai</h2><p class="note" style="margin:0" id="tz"></p></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const CT={US:{n:'United States',cc:'us',tz:'US ka subah 9-11 baje (local) = India mein shaam ~7:30-9:30'},CA:{n:'Canada',cc:'ca',tz:'Canada ka subah 9-11 baje (local) = India mein shaam ~7:30-9:30'},GB:{n:'United Kingdom',cc:'gb',tz:'UK ka subah 9-11 baje = India mein dopahar ~2:30-4:30. Dhyan: UK mein sirf company emails use karo, individuals ko nahi.'},AU:{n:'Australia',cc:'au',tz:'Australia mein bina permission cold email ka kanoon sakht hai (Spam Act). Bachna behtar hai.'},NZ:{n:'New Zealand',cc:'nz',tz:'NZ mein bhi permission rules hain (Unsolicited Electronic Messages Act). Bachna behtar hai.'},IE:{n:'Ireland',cc:'ie',tz:'EU rules sakht. Sirf company emails, dhyan se.'},AE:{n:'UAE',cc:'ae',tz:'UAE ka subah 10-12 baje = India mein 11:30-1:30 dopahar.'},SG:{n:'Singapore',cc:'sg',tz:'Singapore ka subah 10-12 baje = India mein 7:30-9:30 subah.'}};
+Object.keys(CT).forEach(k=>$('#cty').add(new Option(CT[k].n,k)));
+let S;try{S=JSON.parse(localStorage.getItem('gld1')||'null')}catch(e){S=null}
+S=S||{leads:[],me:'',port:'',demo:'',addr:'',api:'',key:'',gkey:'',lim:10,sent:{},tpl:0,tpls:null};
+function save(){try{localStorage.setItem('gld1',JSON.stringify(S))}catch(e){}}
+const FOOT=`If you'd rather not hear from me, just reply "no thanks" and I won't email again.\n{addr}`;
+const DEF=[
+{n:'Audit (has website)',s:'Quick note about {name}\'s website',b:`Hi there,\n\nI'm {me}, a freelance web developer. I was looking at {niche} websites in {city} and took a quick look at {site}. A few things I noticed that may be costing you visitors and enquiries:\n\n{problems}\n\nThese are usually quick fixes. To show what's possible, I put together a quick preview of how a faster, cleaner site for {name} could look:\n{demo_link}\n\n(It's only a preview with sample wording, nothing is live.) Would it be useful if I sent over a short list of what I'd change? No charge for that.\n\nBest,\n{me}\n{portfolio}\n\n{footer}`},
+{n:'No website',s:'A website for {name}?',b:`Hi there,\n\nI'm {me}, a freelance web developer. I came across {name} while looking at {niche} businesses in {city} and couldn't find a website of your own.\n\nSo I put together a quick demo of what one could look like for {name}:\n{demo_link}\n\n(It's only a preview with sample wording, nothing is live.) If you like it, I can customise it with your real photos, services and contact details and get it online quickly.\n\nWould you like me to tailor it for you?\n\nBest,\n{me}\n{portfolio}\n\n{footer}`},
+{n:'Follow-up',s:'Re: {name}',b:`Hi there,\n\nJust following up on my note from last week about {name}. Happy to send over a short list of improvements, or tailor the demo preview ({demo_link}), whichever is more useful. If it's not a priority right now, no worries at all.\n\nBest,\n{me}\n{portfolio}\n\n{footer}`},
+{n:'Preview only (no audit)',s:'A quick preview for {name}',b:`Hi there,\n\nI'm {me}, a freelance web developer. I was looking at {niche} websites in {city} and had a look at {site}. I put together a quick preview of how a faster, cleaner site for {name} could look:\n{demo_link}\n\n(It's only a preview with sample wording, nothing is live.) If you'd like, I can tailor it with your real photos and details. No obligation at all.\n\nBest,\n{me}\n{portfolio}\n\n{footer}`}];
+if(!S.tpls||S.tv!==2){S.tpls=DEF.map(x=>({s:x.s,b:x.b}));S.tv=2;if(S.shot===undefined)S.shot=true;save()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function U(x){x=(x||'').trim();return !x?'':/^https?:\/\//i.test(x)?x:'https://'+x}
+function demoBase(){return (S.api||'').replace(/\/$/,'')||(location.protocol.startsWith('http')?location.origin:'')}
+function demoUrl(l){const b=demoBase();if(!b)return '';return b+'/api/demo?'+new URLSearchParams({n:l.name,c:l.city||'',i:l.niche||'',by:S.me||'',em:S.em||''}).toString()}
+function shotUrl(u,w){return 'https://s0.wp.com/mshots/v1/'+encodeURIComponent(u)+'?w='+(w||700)}
+function prewarm(u){try{new Image().src=shotUrl(u)}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10)}
+// settings binding
+const MAP={sEm:'em',sMe:'me',sPort:'port',sDemo:'demo',sAddr:'addr',sApi:'api',sKey:'key',gKey:'gkey'};
+Object.keys(MAP).forEach(i=>{$('#'+i).value=S[MAP[i]]||'';$('#'+i).oninput=e=>{S[MAP[i]]=e.target.value.trim();save()}});
+$('#sFmt').value=S.fmt||'html';$('#sFmt').onchange=e=>{S.fmt=e.target.value;save()};$('#sShot').checked=!!S.shot;$('#sShot').onchange=e=>{S.shot=e.target.checked;save()};$('#sLim').value=S.lim;$('#sLim').onchange=e=>{S.lim=Math.max(1,+e.target.value||10);save();hdr()};
+if(!S.me||!S.addr||!S.em)$('#setd').open=true;
+function sums(){const L=S.leads,y=L.filter(l=>l.ws==='yes'),ok=y.filter(l=>l.audit&&l.audit.ok),bl=y.filter(l=>l.audit&&!l.audit.ok);const em=L.filter(l=>l.email).length;$('#sumline').innerHTML=L.length?`📊 Total <b>${L.length}</b> · website hai <b>${y.length}</b> (audit hue <b>${ok.length}</b>, fail/block <b>${bl.length}</b>) · website nahi/social <b>${L.length-y.length}</b> · email mile <b>${em}</b>`+(bl.length?` · <span style="color:#b26a00">fail wali sites ke liye row mein 📋 HTML button use karo</span>`:''):''}
+function hdr(){sums();$('#today').textContent='Aaj: '+(S.sent[today()]||0)+' / '+S.lim+' emails';$('#stat').textContent=view().length+' dikh rahe / '+S.leads.length+' leads'}
+// website classification
+const SOC=/(facebook\.com|fb\.com|instagram\.com|justdial\.com|linktr\.ee|wa\.me|yelp\.com|healthgrades\.com|zocdoc\.com|vitals\.com|google\.com|business\.site|g\.page|linkedin\.com|tiktok\.com|youtube\.com|yellowpages|mapquest|booksy\.com|vagaro\.com|fresha\.com|tripadvisor\.)/i;
+function wsType(u){if(!u)return'no';return SOC.test(u)?'soc':'yes'}
+function mk(o){const w=wsType(o.website);return Object.assign({status:'new',audit:null,emailed:0,sel:false,note:''},o,{ws:w,id:(o.name||'').toLowerCase()+'|'+(o.website||o.addr||'').toLowerCase()})}
+function add(a){const seen=new Set(S.leads.map(x=>x.id));let n=0;a.forEach(x=>{if(!seen.has(x.id)){S.leads.push(x);seen.add(x.id);n++}});save();render();return n}
+function alertMsg(t,c){$('#alert').innerHTML=t?`<div class="msg ${c}">${t}</div>`:''}
+// modes
+let mode='G',token=null;
+function setMode(m){mode=m;['G','O','U'].forEach(k=>$('#m'+k).className=k===m?'on':'');$('#pSearch').style.display=m==='U'?'none':'';$('#pUrl').style.display=m==='U'?'':'none';$('#more').style.display=m==='G'?'':'none'}
+$('#mG').onclick=()=>setMode('G');$('#mO').onclick=()=>setMode('O');$('#mU').onclick=()=>setMode('U');
+$('#cty').onchange=()=>$('#tz').textContent=CT[$('#cty').value].tz;$('#tz').textContent=CT.US.tz;
+// Google
+async function gSearch(next){const key=S.gkey;if(!key){alertMsg('Settings mein Google API key daalo, ya OpenStreetMap tab try karo.','err');return}
+ const q=$('#q').value.trim(),loc=$('#loc').value.trim();if(!q||!loc){alertMsg('Niche aur shehar likho.','err');return}
+ const c=$('#cty').value;const body={textQuery:q+' in '+loc,pageSize:20,regionCode:c,languageCode:'en'};if(next&&token)body.pageToken=token;
+ $('#prog').textContent='Dhundh raha hoon...';$('#go').disabled=true;
+ try{const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus,nextPageToken'},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const ps=(j.places||[]).filter(p=>p.businessStatus!=='CLOSED_PERMANENTLY');
+  const n=add(ps.map(p=>mk({name:p.displayName&&p.displayName.text||'?',phone:p.internationalPhoneNumber||p.nationalPhoneNumber||'',website:p.websiteUri||'',rating:p.rating||0,reviews:p.userRatingCount||0,addr:p.formattedAddress||'',maps:p.googleMapsUri||'',city:loc,niche:q,cc:c,src:'google'})));
+  token=j.nextPageToken||null;$('#more').disabled=!token;alertMsg(`${ps.length} mile, ${n} naye add hue.`,'ok')
+ }catch(e){alertMsg('Google error: '+esc(e.message),'err')}$('#prog').textContent='';$('#go').disabled=false}
+// OSM
+const OSM={dentist:['amenity=dentist'],'med spa':['shop=beauty','amenity=clinic','healthcare=alternative'],'aesthetic clinic':['shop=beauty','amenity=clinic'],'wellness clinic':['amenity=clinic','healthcare=alternative','leisure=spa'],chiropractor:['healthcare=chiropractor','healthcare=alternative'],physiotherapist:['healthcare=physiotherapist'],'yoga studio':['leisure=fitness_centre','sport=yoga'],'skin clinic':['amenity=clinic','healthcare=dermatology'],massage:['shop=massage','leisure=spa'],'massage therapist':['shop=massage'],spa:['leisure=spa'],salon:['shop=hairdresser','shop=beauty'],gym:['leisure=fitness_centre'],doctor:['amenity=doctors','amenity=clinic'],clinic:['amenity=clinic','amenity=doctors'],lawyer:['office=lawyer'],'real estate agent':['office=estate_agent'],restaurant:['amenity=restaurant']};
+async function oSearch(){const q=$('#q').value.trim().toLowerCase(),loc=$('#loc').value.trim();if(!q||!loc){alertMsg('Niche aur shehar likho.','err');return}
+ let tags=OSM[q]||(Object.keys(OSM).filter(k=>q.includes(k)||k.includes(q)).map(k=>OSM[k])[0]);if(!tags&&/^[a-z_:]+=[a-z_]+$/.test(q))tags=[q];
+ if(!tags){alertMsg('Is niche ka OSM mapping nahi hai. Try: '+Object.keys(OSM).join(', ')+' (ya Google tab).','err');return}
+ const c=$('#cty').value;$('#prog').textContent='OSM se data la raha hoon (10-25 sec lag sakte hain)...';$('#go').disabled=true;
+ try{const base=(S.api||'').replace(/\/$/,'');let j;
+  try{const r=await fetch(base+'/api/osm',{method:'POST',headers:{'Content-Type':'application/json','x-key':S.key||''},body:JSON.stringify({cc:CT[c].cc,loc,tags})});j=await r.json()}catch(e){throw new Error('Apne Vercel server tak nahi pahunch paya. Tool Vercel link se khola hai? Settings mein "Audit API base URL" check karo.')}
+  if(!j.ok)throw new Error(j.error||'unknown error');
+  const els=j.elements||[];
+  const n=add(els.map(e=>{const t=e.tags||{};return mk({name:t.name,phone:t.phone||t['contact:phone']||'',website:t.website||t['contact:website']||t.url||t['contact:facebook']||t['contact:instagram']||'',email:(t.email||t['contact:email']||'').toLowerCase(),rating:0,reviews:0,addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(', ')||loc,maps:`https://www.openstreetmap.org/${e.type}/${e.id}`,city:loc,niche:$('#q').value.trim(),cc:c,src:'osm'})}));
+  alertMsg(`${els.length} mile, ${n} naye add hue. OSM par reviews nahi hote, aur "website nahi" ka matlab aksar "kisi ne daala nahi" hota hai.`,'info')
+ }catch(e){alertMsg('OSM error: '+esc(e.message),'err')}$('#prog').textContent='';$('#go').disabled=false}
+$('#go').onclick=()=>{token=null;$('#more').disabled=true;mode==='G'?gSearch(false):oSearch()};$('#more').onclick=()=>gSearch(true);
+$('#addU').onclick=()=>{const a=[];$('#urls').value.split(/\n+/).forEach(l=>{l=l.trim();if(!l)return;let nm='',u=l;if(l.includes('|')){[nm,u]=l.split('|').map(x=>x.trim())}if(!/^https?:\/\//i.test(u))u='https://'+u;try{const h=new URL(u).hostname.replace(/^www\./,'');a.push(mk({name:nm||h,phone:'',website:u,rating:0,reviews:0,addr:'',maps:'',city:$('#uCity').value.trim()||'your area',niche:$('#uNiche').value.trim()||'local business',cc:$('#cty').value,src:'paste'}))}catch(e){}});
+ const n=add(a);alertMsg(n+' websites add hui. Ab "Saari websites audit karo" dabao.','ok');$('#urls').value=''};
+// audit
+let stop=false;
+async function auditOne(l){const base=(S.api||'').replace(/\/$/,'');
+ try{const r=await fetch(base+'/api/audit',{method:'POST',headers:{'Content-Type':'application/json','x-key':S.key||''},body:JSON.stringify({url:l.website,booking:$('#oBook').checked})});
+  const j=await r.json();l.audit=j;if(j.ok&&j.emails&&j.emails.length&&!l.email)l.email=j.emails[0];if(j.ok&&S.shot&&l.website)prewarm(l.website)}catch(e){l.audit={ok:false,error:'API tak nahi pahunch paya. Settings mein "Audit API base URL" check karo.'}}save()}
+$('#auditAll').onclick=async()=>{const todo=S.leads.filter(l=>l.ws==='yes'&&(!l.audit||!l.audit.ok&&!l.audit.retry)&&l.src!=='demo');if(!todo.length){alertMsg('Audit karne layak nayi website nahi mili.','info');return}
+ stop=false;$('#auditAll').disabled=true;$('#stopA').disabled=false;let done=0;const q=[...todo];
+ async function worker(){while(q.length&&!stop){const l=q.shift();await auditOne(l);done++;$('#aprog').textContent=`Audit: ${done}/${todo.length}`;render()}}
+ await Promise.all([worker(),worker()]);
+ $('#auditAll').disabled=false;$('#stopA').disabled=true;const bad=S.leads.filter(l=>l.audit&&l.audit.ok&&l.audit.score<80).length;
+ alertMsg(`Audit khatam. ${bad} websites mein sudhaar ki gunjaish mili. "Mauka" column se sort karke upar wale leads dekho.`,'ok')};
+function api(p){return (S.api||'').replace(/\/$/,'')+p}
+async function post(p,body){const r=await fetch(api(p),{method:'POST',headers:{'Content-Type':'application/json','x-key':S.key||''},body:JSON.stringify(body)});return r.json()}
+function pasteHtml(l){let d=document.getElementById('phDlg');if(d)d.remove();d=document.createElement('dialog');d.id='phDlg';d.style.cssText='width:min(720px,94vw);border:1px solid #e3dcec;border-radius:12px;padding:16px';
+ d.innerHTML=`<h2>${esc(l.name)}: page source paste karo</h2><p class="note">Site apne browser mein kholo, right-click, "View page source" (ya Ctrl+U), Ctrl+A, Ctrl+C, aur yahan paste karo. Email ke liye Contact page ka source bhi alag se paste kar sakte ho. Tool usi HTML ko audit karega (site dobara fetch nahi hogi).</p><textarea id="phTa" rows="10" style="font-family:monospace;font-size:12px"></textarea><div class="row" style="margin-top:8px"><button id="phGo">Audit karo</button><button class="sec" id="phX">Band karo</button><span class="note" id="phMsg"></span></div>`;
+ document.body.appendChild(d);d.showModal();d.querySelector('#phX').onclick=()=>d.close();
+ d.querySelector('#phGo').onclick=async()=>{const h=d.querySelector('#phTa').value;if(h.length<200){d.querySelector('#phMsg').textContent='HTML bahut chhota hai.';return}d.querySelector('#phMsg').textContent='Audit ho raha hai...';
+  try{const j=await post('/api/audit',{url:l.website,html:h,booking:$('#oBook').checked});if(j.ok){l.audit=j;if(j.emails&&j.emails.length&&!l.email)l.email=j.emails[0];save();d.close();render();toast(j.emails&&j.emails.length?'Audit ho gaya, email mila: '+j.emails[0]:'Audit ho gaya, is HTML mein email nahi mila.')}else d.querySelector('#phMsg').textContent=j.error||'Error'}catch(e){d.querySelector('#phMsg').textContent='Server tak nahi pahunch paya.'}}}
+function setWebsite(l,u){if(!/^https?:\/\//i.test(u))u='https://'+u;l.website=u;l.ws=wsType(u);l.audit=null;l.speed=null;save();render();if(l.ws==='yes')auditOne(l).then(render)}
+async function findSite(l){try{const j=await post('/api/find',{name:l.name,city:l.city||''});
+ if(!j.ok){alert((j.error||'Nahi mila')+'\n\n"Google check" link se khud dekh lo.');return}
+ if(!j.candidates.length){alert('Koi official website nahi mili. Lagta hai iski website sach mein nahi hai (par Google check se ek baar dekh lo).');return}
+ for(const c of j.candidates){if(confirm('"'+l.name+'" ki website ye hai?\n\n'+c+'\n\nOK = haan, Cancel = agla dekho')){setWebsite(l,c);return}}
+ alert('Sahi wali nahi mili. Google check se dekh lo.')}catch(e){alert('Server tak nahi pahunch paya.')}}
+async function speedOne(l){try{l.speed=await post('/api/speed',{url:l.website})}catch(e){l.speed={ok:false,error:'server error'}}save()}
+$('#speedAll').onclick=async()=>{const todo=S.leads.filter(l=>l.ws==='yes'&&l.audit&&l.audit.ok&&l.audit.score<85&&!(l.speed&&l.speed.ok));if(!todo.length){alertMsg('Pehle audit chalao. Speed sirf un sites ka check hota hai jinka score 85 se kam hai.','info');return}
+ stop=false;$('#speedAll').disabled=true;$('#stopA').disabled=false;let done=0;const q=[...todo];
+ async function w(){while(q.length&&!stop){const l=q.shift();await speedOne(l);done++;$('#aprog').textContent=`Speed: ${done}/${todo.length}`;render()}}
+ await Promise.all([w(),w()]);$('#speedAll').disabled=false;$('#stopA').disabled=true;alertMsg('Speed check khatam. Jinke saamne "speed: error" hai, unpar hover karke wajah dekho.','ok')};
+$('#stopA').onclick=()=>{stop=true};
+// opportunity
+function opp(l){let b=0;if(l.ws==='no')b=85;else if(l.ws==='soc')b=80;else if(l.audit&&l.audit.ok)b=100-l.audit.score;else return null;return Math.min(100,Math.round(b+Math.min((l.reviews||0)/20,8)+(l.email?4:0)))}
+// view
+let sortK='opp',sortD=-1;
+function view(){const tx=$('#fTxt').value.toLowerCase();
+ let v=S.leads.filter(l=>{
+  let ok=false;if(l.ws==='no')ok=$('#fNo').checked;else if(l.ws==='soc')ok=$('#fSoc').checked;else if(!l.audit||!l.audit.ok)ok=$('#fUn').checked;else ok=l.audit.score<80?$('#fBad').checked:$('#fGood').checked;
+  if($('#fMail').checked&&!l.email)ok=false;if(tx&&!l.name.toLowerCase().includes(tx))ok=false;return ok});
+ v.sort((a,b)=>{let A,B;if(sortK==='opp'){A=opp(a);B=opp(b);A=A==null?-1:A;B=B==null?-1:B}else if(sortK==='score'){A=a.audit&&a.audit.ok?a.audit.score:999;B=b.audit&&b.audit.ok?b.audit.score:999}else if(sortK==='name'){return a.name.localeCompare(b.name)*sortD}else{A=a[sortK]||0;B=b[sortK]||0}return(A-B)*sortD});return v}
+const ST={new:'Naya',emailed:'Email bheja',reply:'Reply aaya',int:'Interested',no:'Na'};
+function scTag(s){const c=s>=80?'t-g':s>=55?'t-w':'t-b';return `<span class="sc ${c}">${s}</span>`}
+function render(){const v=view();hdr();$('#empty').style.display=S.leads.length?'none':'';
+ $('#rows').innerHTML=v.map(l=>{const a=l.audit,o=opp(l);const due=l.status==='emailed'&&l.emailed&&(Date.now()-l.emailed)>3*864e5;
+  const web=l.ws==='no'?'<span class="tag t-g">Website nahi</span>':l.ws==='soc'?'<span class="tag t-w">Sirf social/listing</span>':'';
+  const gq=encodeURIComponent(l.name+' '+(l.city||''));
+  const verify=`<div class="note" style="margin-top:3px">${l.src==='osm'?'OSM data adhoora hota hai, website shayad hai. ':''}Verify karo:</div><div class="row" style="gap:4px;margin-top:3px"><a class="note" href="https://www.google.com/search?q=${gq}" target="_blank" rel="noopener">Google check</a><input data-w="${esc(l.id)}" placeholder="website mili? URL daalo" style="width:165px;padding:4px 6px;font-size:12px"><button class="sec sm" data-f="${esc(l.id)}">🔎 Auto-find</button>${l.vfy?'<span class="tag t-g">✓ verified</span>':`<button class="sec sm" data-v="${esc(l.id)}">✓ Sach mein nahi hai</button>`}</div>`;
+  const spd=l.speed&&l.speed.ok?`<span class="tag ${l.speed.perf>=80?'t-g':l.speed.perf>=50?'t-w':'t-b'}">Google speed ${l.speed.perf}</span>`:(l.speed&&!l.speed.ok?`<span class="tag t-w" title="${esc(l.speed.error)}">speed: error</span>`:'');
+  const prob=l.ws!=='yes'?web+verify:(!a?'<span class="note">audit baaki</span>':!a.ok?`<span class="tag t-b">${esc(a.error)}</span>`:a.problems.slice(0,3).map(p=>`<span class="tag t-b" title="${esc(p.ui)}">${esc(p.ui.length>38?p.ui.slice(0,36)+'…':p.ui)}</span>`).join('')+(a.problems.length>3?` <span class="note">+${a.problems.length-3}</span>`:'')+spd+(a.tech&&a.tech.length?`<div class="note">${esc(a.tech.join(', '))}</div>`:''));
+  return `<tr><td><b>${esc(l.name)}</b>${l.src==='demo'?' <span class="tag t-d">DEMO</span>':''}<div class="note">${l.website?`<a href="${esc(l.website)}" target="_blank" rel="noopener">${esc(l.website.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))}</a>`:'website nahi'}${l.phone?' · '+esc(l.phone):''}</div>${l.maps?`<a class="note" href="${esc(l.maps)}" target="_blank" rel="noopener">Maps</a>`:''}</td>
+  <td>${o==null?'-':`<b>${o}</b>`}</td><td>${a&&a.ok?scTag(a.score):'-'}</td><td>${prob}</td>
+  <td><input data-e="${esc(l.id)}" value="${esc(l.email||'')}" placeholder="email" style="min-width:150px">${a&&a.ok&&a.emails&&a.emails.length>1?`<div class="note">aur: ${esc(a.emails.slice(1).join(', '))}</div>`:''}${!l.email&&a&&a.ok?`<div class="note">email nahi mila (${a.pagesChecked||1} pages dekhe). <a href="${esc((l.website||'').replace(/\/$/,''))}/contact" target="_blank" rel="noopener">Contact page</a></div>`:''}</td>
+  <td>${l.reviews||(l.src==='osm'?'<span class="note">OSM par nahi</span>':'-')}${l.rating?` <span class="note">★${l.rating}</span>`:''}</td>
+  <td><select data-s="${esc(l.id)}" style="width:auto">${Object.keys(ST).map(k=>`<option value="${k}" ${l.status==k?'selected':''}>${ST[k]}</option>`).join('')}</select>${due?'<div class="tag t-w">follow-up due</div>':''}</td>
+  <td style="white-space:nowrap">${l.ws==='yes'&&l.src!=='demo'?`<button class="sec sm" data-a="${esc(l.id)}">${a?'Re-audit':'Audit'}</button> <button class="sec sm" data-p="${esc(l.id)}" title="Google PageSpeed (mobile)">⚡</button> `:''}<button class="sec sm" data-d="${esc(l.id)}" title="Is business ka demo site dekho">🖼 Demo</button> ${l.ws==='yes'&&a&&!a.ok?`<button class="sec sm" data-h="${esc(l.id)}" title="Site block hai? Page source paste karo">📋 HTML</button> `:''}<button class="sm" data-m="${esc(l.id)}">✉ Email</button> <button class="sec sm" data-x="${esc(l.id)}">✕</button></td></tr>`}).join('')}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='name'||k==='score'?1:-1);sortK=k;render()});
+['fNo','fSoc','fBad','fGood','fMail','fUn','fTxt'].forEach(i=>$('#'+i).oninput=render);
+const byId=id=>S.leads.find(x=>x.id===id);
+// email compose
+function pickTpl(l){if(l.status==='emailed')return 2;if(l.ws==='yes')return(l.audit&&l.audit.ok)?0:3;return 1}
+function fill(t,l,marker){const a=l.audit&&l.audit.ok?l.audit:null;let site=l.website?l.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''):'';
+ const sp=l.speed&&l.speed.ok&&l.speed.perf<75?[`• Google's own PageSpeed test gives the mobile version a performance score of ${l.speed.perf}/100${l.speed.lcp?` (the main content takes about ${l.speed.lcp} to appear)`:''}.`]:[];
+ const probs=a?sp.concat(a.problems.slice(0,3).map(p=>'• '+p.email.charAt(0).toUpperCase()+p.email.slice(1)+'.')).join('\n'):'';
+ const ft=FOOT.replace('{addr}',S.addr||'');const foot=marker?'@@FOOT@@'+ft:ft;const demo=S.demo?`Here's an example of the kind of site I build: ${U(S.demo)}`:'';
+ const m={'{name}':l.name,'{site}':site,'{city}':l.city||'your area','{niche}':l.niche||'local business','{me}':S.me||'[your name]','{portfolio}':U(S.port),'{demo_link}':demoUrl(l),'{demo_line}':demo,'{problems}':probs,'{footer}':foot};
+ return t.replace(/\{[a-z_]+\}/g,k=>k in m?m[k]:k).replace(/\n{3,}/g,'\n\n')}
+function htmlEmail(l,body){const a=l.audit&&l.audit.ok?l.audit:null,sp=l.speed&&l.speed.ok?l.speed:null;
+ const E=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const nm=E(l.name);
+ const parts=body.split('@@FOOT@@');const main=parts[0].trim();
+ const fm=t=>{let x=E(t);if(nm)x=x.split(nm).join('<b style="color:#1d1428">'+nm+'</b>');return x.replace(/(https?:\/\/[^\s<"]+)/g,'<a href="$1" style="color:#5b2a86;font-weight:600">$1</a>')};
+ const paras=main.split(/\n\n+/).map(p=>{const L=p.split('\n');if(L.every(x=>x.startsWith('• ')))return '<ul style="margin:6px 0 16px 20px;padding:0">'+L.map(x=>'<li style="margin:0 0 7px">'+fm(x.slice(2))+'</li>').join('')+'</ul>';return '<p style="margin:0 0 14px">'+L.map(fm).join('<br>')+'</p>'}).join('');
+ const badge=(t,v)=>{const c=v>=80?'#1a7f4b':v>=55?'#b26a00':'#b3261e';return '<span style="display:inline-block;background:'+c+';color:#fff;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;margin:9px 6px 0 0">'+t+': '+v+'/100</span>'};
+ const head='<div style="border-left:5px solid #5b2a86;background:#f6f1fb;padding:12px 16px;margin:0 0 18px;border-radius:0 8px 8px 0"><div style="font-size:11px;letter-spacing:1px;color:#6b6078;text-transform:uppercase">Website review</div><div style="font-size:24px;line-height:1.2;font-weight:800;color:#1d1428;margin-top:2px">'+nm+'</div>'+(a?badge('Quick site check',a.score):'')+(sp?badge('Google speed (mobile)',sp.perf):'')+'</div>';
+ const dl=demoUrl(l);const mine=(S.shot&&l.ws==='yes'&&l.website);
+ const img=(u,cap,href)=>'<p style="margin:0 0 16px">'+(href?'<a href="'+E(href)+'">':'')+'<img src="'+E(u)+'" width="560" alt="'+E(cap)+'" style="max-width:100%;border:1px solid #ddd;border-radius:8px">'+(href?'</a>':'')+'<br><span style="font-size:12px;color:#888">'+E(cap)+'</span></p>';
+ const shot=mine?img(shotUrl(l.website),'Your homepage today (automatic screenshot)',l.website):(S.shot&&dl?img(shotUrl(dl),'Preview of a website for '+l.name+' (click to open)',dl):'');
+ const link=dl||U(S.demo)||U(S.port);const lab=dl?'View your demo website':'See examples of my work';
+ const cta=link?'<table cellpadding="0" cellspacing="0" style="margin:4px 0 6px"><tr><td style="background:#5b2a86;border-radius:8px"><a href="'+E(link)+'" style="display:inline-block;padding:11px 20px;color:#fff;text-decoration:none;font-weight:700;font-size:14px">'+lab+' &rarr;</a></td></tr></table>':'';
+ const foot=parts[1]?'<p style="font-size:12px;color:#8a8196;border-top:1px solid #e3dcec;padding-top:10px;margin-top:18px">'+E(parts[1].trim()).replace(/\n/g,'<br>')+'</p>':'';
+ return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:600px">'+head+shot+paras+cta+foot+'</div>'}
+function toast(t){let d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1428;color:#fff;padding:12px 18px;border-radius:10px;z-index:99;max-width:90%;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),10000)}
+async function compose(l){if(!S.me||!S.addr){alert('Pehle Settings mein apna naam aur postal address bharo (email ke footer ke liye zaroori).');$('#setd').open=true;scrollTo(0,0);return}
+ const i=pickTpl(l);
+ if(!demoBase()&&/\{demo_link\}/.test(S.tpls[i].b)){alert('Demo link ke liye tool apne Vercel link se kholo (ya Settings mein "Audit API base URL" daalo).');return}
+ if((l.ws==='no'||l.ws==='soc')&&!l.vfy){if(!confirm('"'+l.name+'": email "website nahi hai" wala jayega.\n\nKya tumne Google par check kiya ki iski website sach mein nahi hai?\n\nOK = haan, check kiya  |  Cancel = ruko, pehle check karunga'))return;l.vfy=true;save()}
+ const lim=S.sent[today()]||0;if(lim>=S.lim&&!confirm('Aaj ki limit ('+S.lim+') ho gayi. Phir bhi?'))return;
+ if(!l.email){alert('Email abhi nahi mila. Website ka Contact page khol ke email dhundo, ya Maps listing dekho.\n\nEmail row ke box mein daal do, phir dobara dabao.');if(l.website)window.open(l.website,'_blank');return}
+ const sub=fill(S.tpls[i].s,l),plain=fill(S.tpls[i].b,l);const to=encodeURIComponent(l.email);let bodyParam=plain,msg='';
+ if((S.fmt||'html')==='html'){try{const html=htmlEmail(l,fill(S.tpls[i].b,l,true));await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);bodyParam='';msg='Designed email copy ho gaya. Gmail ke message box mein click karke Ctrl+V dabao, phir Send.'}catch(e){msg='Designed format copy nahi ho paya, isliye plain text daala hai.'}}
+ window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(bodyParam)}`,'_blank');
+ if(msg)toast(msg);
+ if(l.status==='new'||l.status==='emailed'){if(l.status==='new'||confirm('Follow-up bheja? Count badhana hai?')){l.status='emailed';l.emailed=Date.now();S.sent[today()]=lim+1}}save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a){const l=byId(b.dataset.a);b.disabled=true;b.textContent='...';auditOne(l).then(render)}
+ if(b.dataset.m)compose(byId(b.dataset.m));
+ if(b.dataset.v){byId(b.dataset.v).vfy=true;save();render()}
+ if(b.dataset.d){const l=byId(b.dataset.d);const u=demoUrl(l);if(!u){alert('Tool Vercel link se kholo.');return}prewarm(u);window.open(u,'_blank')}
+ if(b.dataset.h){pasteHtml(byId(b.dataset.h))}
+ if(b.dataset.f){const l=byId(b.dataset.f);b.disabled=true;b.textContent='...';findSite(l).then(render)}
+ if(b.dataset.p){const l=byId(b.dataset.p);b.disabled=true;b.textContent='...';speedOne(l).then(render)}
+ if(b.dataset.x){S.leads=S.leads.filter(x=>x.id!==b.dataset.x);save();render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.w){const l=byId(e.target.dataset.w);const v=e.target.value.trim();if(v)setWebsite(l,v)}if(e.target.dataset.s){byId(e.target.dataset.s).status=e.target.value;save();render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.e){byId(e.target.dataset.e).email=e.target.value.trim();save()}});
+// templates
+function rt(){$('#tt').innerHTML=DEF.map((x,i)=>`<button class="${i==S.tpl?'on':''}" data-t="${i}">${x.n}</button>`).join('');$('#tSub').value=S.tpls[S.tpl].s;$('#tBody').value=S.tpls[S.tpl].b}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){S.tpl=+b.dataset.t;save();rt()}});
+$('#tSub').oninput=e=>{S.tpls[S.tpl].s=e.target.value;save()};$('#tBody').oninput=e=>{S.tpls[S.tpl].b=e.target.value;save()};
+$('#tReset').onclick=()=>{S.tpls[S.tpl]={s:DEF[S.tpl].s,b:DEF[S.tpl].b};save();rt()};
+// export
+function cm(t,c){$('#cmsg').innerHTML=`<div class="msg ${c}">${t}</div>`}
+$('#csv').onclick=()=>{const v=view().filter(l=>l.src!=='demo');if(!v.length){cm('Export ke liye kuch nahi.','err');return}
+ const rows=[['Name','Website','Email','Phone','Score','Top problems','Reviews','City','Niche','Status']].concat(v.map(l=>[l.name,l.website,l.email||'',l.phone,l.audit&&l.audit.ok?l.audit.score:'',l.audit&&l.audit.ok?l.audit.problems.slice(0,3).map(p=>p.ui).join('; '):'',l.reviews||'',l.city||'',l.niche||'',ST[l.status]]));
+ const c=rows.map(r=>r.map(s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='global-leads.csv';a.click()};
+$('#bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='gld-backup.json';a.click()};
+$('#rst').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=Object.assign(S,JSON.parse(t));save();location.reload()}catch(x){cm('Backup file galat hai.','err')}})};
+$('#clr').onclick=()=>{if(confirm('Saari leads hata dein?')){S.leads=[];save();render()}};
+rt();render();
+</script></body></html>
