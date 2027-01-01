@@ -122,14 +122,11 @@ const OSM={dentist:['amenity=dentist'],'med spa':['shop=beauty','amenity=clinic'
 async function oSearch(){const q=$('#q').value.trim().toLowerCase(),loc=$('#loc').value.trim();if(!q||!loc){alertMsg('Niche aur shehar likho.','err');return}
  let tags=OSM[q]||(Object.keys(OSM).filter(k=>q.includes(k)||k.includes(q)).map(k=>OSM[k])[0]);if(!tags&&/^[a-z_:]+=[a-z_]+$/.test(q))tags=[q];
  if(!tags){alertMsg('Is niche ka OSM mapping nahi hai. Try: '+Object.keys(OSM).join(', ')+' (ya Google tab).','err');return}
- const c=$('#cty').value;$('#prog').textContent='Area dhundh raha hoon...';$('#go').disabled=true;
- try{let gj;try{const g=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes='+CT[c].cc+'&q='+encodeURIComponent(loc));gj=await g.json()}catch(e){throw new Error('Area lookup (Nominatim) tak nahi pahunch paya. Internet/VPN/ad-blocker check karo, ya thodi der baad try karo.')}if(!gj.length)throw new Error('Area nahi mila. Spelling check karo (jaise "Austin, Texas").');
-  const bb=gj[0].boundingbox,bbox=`${bb[0]},${bb[2]},${bb[1]},${bb[3]}`;
-  const ql='[out:json][timeout:50];('+tags.map(t=>{const[k,v]=t.split('=');return `nwr["${k}"="${v}"]["name"](${bbox});`}).join('')+');out center tags 400;';
-  $('#prog').textContent='Businesses la raha hoon...';
-  const EP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let els=null,last='';
-  for(const ep of EP){try{$('#prog').textContent='Businesses la raha hoon ('+new URL(ep).hostname+')...';const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok){last='HTTP '+r.status;continue}const j=await r.json();els=j.elements||[];break}catch(e){last=String(e.message||e)}}
-  if(els===null)throw new Error('OSM ke teeno servers abhi vyast hain ('+last+'). 2-3 minute baad dobara try karo, ya "Websites paste karo" tab use karo.');
+ const c=$('#cty').value;$('#prog').textContent='OSM se data la raha hoon (10-25 sec lag sakte hain)...';$('#go').disabled=true;
+ try{const base=(S.api||'').replace(/\/$/,'');let j;
+  try{const r=await fetch(base+'/api/osm',{method:'POST',headers:{'Content-Type':'application/json','x-key':S.key||''},body:JSON.stringify({cc:CT[c].cc,loc,tags})});j=await r.json()}catch(e){throw new Error('Apne Vercel server tak nahi pahunch paya. Tool Vercel link se khola hai? Settings mein "Audit API base URL" check karo.')}
+  if(!j.ok)throw new Error(j.error||'unknown error');
+  const els=j.elements||[];
   const n=add(els.map(e=>{const t=e.tags||{};return mk({name:t.name,phone:t.phone||t['contact:phone']||'',website:t.website||t['contact:website']||t.url||t['contact:facebook']||t['contact:instagram']||'',email:(t.email||t['contact:email']||'').toLowerCase(),rating:0,reviews:0,addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(', ')||loc,maps:`https://www.openstreetmap.org/${e.type}/${e.id}`,city:loc,niche:$('#q').value.trim(),cc:c,src:'osm'})}));
   alertMsg(`${els.length} mile, ${n} naye add hue. OSM par reviews nahi hote, aur "website nahi" ka matlab aksar "kisi ne daala nahi" hota hai.`,'info')
  }catch(e){alertMsg('OSM error: '+esc(e.message),'err')}$('#prog').textContent='';$('#go').disabled=false}
